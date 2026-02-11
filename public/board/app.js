@@ -318,7 +318,7 @@
     for (let n = 1; n <= 24; n++) {
       const el = pipEls.get(n);
       if (!el) continue;
-      const c = elCenterInStagePixels(el);
+      const c = elCenterInStagePixels(el); vvv 
       if (c) pipCenters[n] = c;
     }
   }
