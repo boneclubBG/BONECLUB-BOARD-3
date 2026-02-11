@@ -299,6 +299,17 @@
     }
     if (candidates.length) return Math.max(1, Math.min(...candidates));
 
+    const all = [];
+    for (let n = 1; n <= 24; n++) if (pipCenters[n]) all.push(pipCenters[n]);
+    let best = Infinity;
+    for (let i = 0; i < all.length; i++) {
+      for (let j = i + 1; j < all.length; j++) {
+        const dx = Math.abs(all[i].x - all[j].x);
+        if (dx > 2 && dx < best) best = dx;
+      }
+    }
+    return Number.isFinite(best) ? best : 44;
+  }
 
   const pipEls = getPipElements();
   const pipCenters = {};
