@@ -1,0 +1,368 @@
+/* =========================================================
+   Bone Club – Static Board Stylesheet (Milestone) — CHATBOX
+   - ONE dotted container around everything (UI + board + chat)
+   - Right-side chat placeholder panel inside the main container
+   - Chat image: ./assets/temp/chat.png scales with board height
+   - Whole unit scales down on narrow/short viewports
+   ========================================================= */
+
+:root {
+  --pip-font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+
+  /* board ratio */
+  --board-ar: 1.566;              /* 2660 / 1698.34 ≈ 1.566 */
+  --board-aspect: 2660 / 1698.34; /* for aspect-ratio property */
+
+  /* outer padding inside the dotted container */
+  --shell-pad: clamp(10px, 1.8vw, 20px);
+
+  /* gaps between columns (UI↔board and board↔chat) */
+  --col-gap: clamp(12px, 2vw, 28px);
+
+  /* UI sizing */
+  --score-size: clamp(54px, 6.5vw, 80px);
+  --ui-w: var(--score-size);
+
+  /* Chat panel width */
+  --chat-w: clamp(200px, 22vw, 360px);
+
+  /* Board height constrained by:
+     - max pixel cap
+     - viewport height
+     - viewport width AFTER subtracting: padding + UI + gaps + chat
+  */
+  --board-h: min(
+    760px,
+    calc(92vh - (var(--shell-pad) * 2)),
+    calc(
+      (98vw - (var(--shell-pad) * 2) - var(--ui-w) - var(--col-gap) - var(--chat-w) - var(--col-gap))
+      / var(--board-ar)
+    )
+  );
+
+  /* checker diameter (JS writes this per-render) */
+  --checker-d: 44px;
+
+  /* checker face colours */
+  --teal-face: #008082;
+  --bone-face: #e5e4cd;
+
+  /* UI colours */
+  --page-bg: #e5e4cd;
+
+  /* Scoreboard colours */
+  --score-brown: #4b3426;
+  --score-bone:  #e5e4cd;
+
+  /* Match length (teal) */
+  --match-teal: #367c80;
+
+  /* Clock strip */
+  --clock-orange: #c56232;
+
+  /* texture scale */
+  --tex-size-teal: 520px;
+  --tex-size-bone: 520px;
+
+  /* optional: turn centre shading on/off */
+  --centre-shading: 1;
+}
+
+html, body { height: 100%; }
+
+body{
+  margin: 0;
+  background: var(--page-bg);
+  display: grid;
+  place-items: center;
+}
+
+/* =========================================================
+   ONE outer dotted container (this is what you want)
+   ========================================================= */
+
+#board-root{
+  /* total width = padding + ui + gap + board + gap + chat + padding */
+  width: min(
+    calc(
+      (var(--shell-pad) * 2)
+      + var(--ui-w)
+      + var(--col-gap)
+      + (var(--board-h) * var(--board-ar))
+      + var(--col-gap)
+      + var(--chat-w)
+    ),
+    98vw
+  );
+
+  height: calc(var(--board-h) + (var(--shell-pad) * 2));
+  box-sizing: border-box;
+
+  padding: var(--shell-pad);
+
+  /* THIS is the only dotted outline */
+  outline: 2px dashed #666;
+  background: #d0d0d0;
+}
+
+/* Inner layout: UI | board | chat */
+#board-wrap{
+  height: 100%;
+  width: 100%;
+  display: grid;
+  grid-template-columns: var(--ui-w) 1fr var(--chat-w);
+  column-gap: var(--col-gap);
+  align-items: center;
+  box-sizing: border-box;
+}
+
+/* ---------- Left UI lane ---------- */
+
+#left-ui{
+  height: 100%;
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  gap: calc(var(--score-size) * 0.22);
+  box-sizing: border-box;
+}
+
+.clock-box{
+  width: var(--score-size);
+  height: calc(var(--score-size) * 0.65);
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  background: var(--clock-orange);
+  border: 0;
+  border-radius: 0;
+
+  font-family: "Oswald", var(--pip-font);
+  font-weight: 700;
+  font-size: calc(var(--score-size) * 0.26);
+  line-height: 1;
+
+  color: var(--score-bone);
+  box-sizing: border-box;
+}
+
+.score-box{
+  width: var(--score-size);
+  height: var(--score-size);
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  background: var(--score-brown);
+  border: 0;
+  border-radius: 0;
+
+  font-family: "Oswald", var(--pip-font);
+  font-weight: 700;
+  font-size: calc(var(--score-size) * 0.65);
+  line-height: 1;
+
+  color: var(--score-bone);
+  box-sizing: border-box;
+}
+
+#match-box{
+  width: var(--score-size);
+  height: var(--score-size);
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  background: transparent;
+  border: 3px solid var(--match-teal);
+  border-radius: 0;
+
+  font-family: "Oswald", var(--pip-font);
+  font-weight: 700;
+  font-size: calc(var(--score-size) * 0.65);
+  line-height: 1;
+
+  color: var(--match-teal);
+  box-sizing: border-box;
+}
+
+.clock-box > span,
+.score-box > span,
+#match-box > span{
+  display:inline-block;
+  transform: translateY(-10%);
+}
+
+/* ---------- Board stage ---------- */
+
+#board-stage{
+  position: relative;
+  height: var(--board-h);
+  width: auto;
+  aspect-ratio: var(--board-aspect);
+  justify-self: center;
+}
+
+#board-stage svg{
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#pieces{
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* =========================================================
+   Chat placeholder (NO dotted outline here — image lives inside main container)
+   ========================================================= */
+
+#chat-placeholder{
+  height: var(--board-h);
+  width: 100%;
+  box-sizing: border-box;
+
+  display: grid;
+  place-items: center;
+
+  padding: clamp(6px, 1.2vw, 14px);
+}
+
+#chat-placeholder img{
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* =========================================================
+   Premium Checker — nickel rim + textured centre
+   ========================================================= */
+
+:root{
+  --nickel-dark: #4a4f56;
+  --nickel-mid:  #aeb5bd;
+  --nickel-lite: #f4f6f8;
+}
+
+.checker{
+  position:absolute;
+  width: var(--checker-d);
+  height: var(--checker-d);
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  pointer-events: none;
+
+  --rim: clamp(2px, calc(var(--checker-d) * 0.11), 2px);
+
+  box-shadow: 0 10px 22px rgba(0,0,0,.25);
+
+  background:
+    radial-gradient(120% 120% at 30% 25%,
+      rgba(255,255,255,.35),
+      rgba(255,255,255,0) 55%),
+    radial-gradient(110% 110% at 70% 75%,
+      rgba(0,0,0,.35),
+      rgba(0,0,0,0) 60%),
+    conic-gradient(
+      from 215deg,
+      #fff,
+      var(--nickel-lite),
+      var(--nickel-mid),
+      #fff,
+      var(--nickel-dark),
+      var(--nickel-lite),
+      #fff
+    );
+}
+
+.checker::before{
+  content:"";
+  position:absolute;
+  inset: var(--rim);
+  border-radius: 999px;
+
+  background-color: var(--checker-face);
+  background-image: var(--checker-tex, none);
+
+  background-size: var(--checker-tex-size, 520px) var(--checker-tex-size, 520px);
+  background-repeat: repeat;
+  background-position: 0 0;
+
+  background-blend-mode: var(--checker-blend, overlay);
+
+  box-shadow:
+    inset 0 1px 2px rgba(255,255,255, calc(.35 * var(--centre-shading))),
+    inset 0 -3px 6px rgba(0,0,0, calc(.30 * var(--centre-shading)));
+}
+
+.checker::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:999px;
+
+  -webkit-mask:
+    radial-gradient(circle,
+      transparent calc(100% - var(--rim) - 1px),
+      #000 calc(100% - var(--rim)));
+  mask:
+    radial-gradient(circle,
+      transparent calc(100% - var(--rim) - 1px),
+      #000 calc(100% - var(--rim)));
+
+  background:
+    conic-gradient(
+      from 210deg,
+      rgba(255,255,255,0),
+      rgba(255,255,255,.8),
+      rgba(255,255,255,0)
+    );
+
+  mix-blend-mode: screen;
+}
+
+.checker.teal{
+  --checker-face: var(--teal-face);
+  --checker-tex: url("./assets/textures/leather-teal.webp");
+  --checker-tex-size: var(--tex-size-teal);
+  --checker-blend: overlay;
+}
+
+.checker.bone{
+  --checker-face: var(--bone-face);
+  --checker-tex: url("./assets/textures/leather-bone.webp");
+  --checker-tex-size: var(--tex-size-bone);
+  --checker-blend: multiply;
+}
+
+.checker.bone::before{
+  background-color: var(--bone-face) !important;
+  background-image: url("./assets/textures/leather-bone.webp") !important;
+  background-blend-mode: multiply !important;
+}
+
+/* Pip labels (optional; JS draws them) */
+.pip-label{
+  position: absolute;
+  font-family: var(--pip-font);
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(229,228,207,.95);
+  text-shadow: 0 2px 6px rgba(0,0,0,.6);
+  letter-spacing: .02em;
+
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  user-select: none;
+}
